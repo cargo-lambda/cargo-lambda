@@ -3,7 +3,20 @@ fn main() {
 
     let git_commit = build_data::get_git_commit_short().unwrap_or_else(|_| git_sha_from_env());
     let git_dirty = build_data::get_git_dirty().unwrap_or_default();
-    let build_date = build_data::format_date(build_data::now());
+    let epoch = match option_env!("SOURCE_DATE_EPOCH") {
+        Some(value) => {
+            let Ok(epoch) = value.parse() else {
+                println!(
+                    "cargo::error=invalid SOURCE_DATE_EPOCH {value:?}: \
+                     expected Unix time in whole seconds"
+                );
+                return;
+            };
+            epoch
+        }
+        None => build_data::now(),
+    };
+    let build_date = build_data::format_date(epoch);
 
     let build_info = if !git_commit.is_empty() {
         let git_info = if git_dirty {
