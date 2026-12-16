@@ -38,6 +38,19 @@ Example usage to create a zip.
 cargo lambda build --output-format zip
 ```
 
+### Packaging workspace binaries with different included files
+
+When consecutive ZIP builds share a Cargo target directory, selecting a package with `--package` (`-p`) limits what Cargo builds, but ZIP packaging can still pick up other binaries left by earlier builds. The current command's `--include` files can then appear in those ZIPs too.
+
+Pass `--bin` for each binary you want to package. For example, in a workspace with packages and binaries named `duck` and `farmer`:
+
+```bash
+cargo lambda build -p duck --bin duck --output-format zip
+cargo lambda build -p farmer --bin farmer --output-format zip --include tractor
+```
+
+If you want to select whole packages instead of naming binaries, set a different `CARGO_TARGET_DIR` for each group of packages you build together. `--lambda-dir` only changes where Cargo Lambda writes the results, not which existing binaries it finds.
+
 ## Architectures
 
 By default, cargo-lambda compiles the code for Linux X86-64 architectures, you can compile for Linux ARM architectures by providing the right target:
